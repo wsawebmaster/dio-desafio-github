@@ -1,5 +1,29 @@
 # Análise de Reclamações e Feedback do Aplicativo do Banco
 
+## 📂 Projetos deste Repositório
+
+| Projeto | Descrição |
+|---------|-----------|
+| [🆕 Agente que Automatiza Fluxo em Python](agente-automatiza-fluxo-em-python/) | Agente de IA (Google ADK + Gemini) que gerencia tarefas em um board do Trello: cria, lista, move, conclui e remove cards por conversa. Inclui script de configuração automática das credenciais do Trello e ambiente Python 3.13 gerenciado pelo `mise`. |
+| [Assistente de Delivery com AWS Step Functions](aws-step-functions/) | Orquestração serverless de pedidos de delivery com AWS Step Functions e Amazon Bedrock. |
+| [DIO Agent na Prática](dio-agent-na-pratica/) | Configuração e uso das skills do DIO Agent para estudo e planejamento de carreira. |
+| [Laboratório Wiki AWS](laboratorio-wiki-aws/) | Proposta de Wiki Corporativa Inteligente a partir de documentos brutos, usando serviços AWS. |
+
+### 🆕 Destaque: Agente que Automatiza Fluxo em Python
+
+Início rápido (veja o [guia completo](agente-automatiza-fluxo-em-python/readme.md)):
+
+```bash
+cd agente-automatiza-fluxo-em-python
+mise trust && mise install && mise run install            # Python 3.13 + dependências no .venv
+python agenttaskmanager/setup_trello.py     # autoriza o Trello e gera o .env
+adk web                                     # interface em http://localhost:8000
+```
+
+> Defina também a `GOOGLE_API_KEY` (Gemini) em `agenttaskmanager/.env`.
+
+---
+
 ## Visão Geral
 Análise realizada como especialista em Dados e Experiência do Cliente (UX/CX). Baseada em reclamações públicas agregadas de Reclame Aqui, Google Play, App Store, Downdetector e redes sociais (2025-2026). O foco é identificar problemas prioritários e transformar em ações práticas para devs e time de atendimento.
 
