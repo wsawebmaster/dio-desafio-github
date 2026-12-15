@@ -118,17 +118,22 @@ def main() -> int:
 
     nomes = [b['name'] for b in boards]
     print('Boards acessíveis: ' + (', '.join(nomes) if nomes else 'nenhum'))
-    board_padrao = valor_existente('TRELLO_BOARD_NAME') or 'DIO'
-    board = input(f'Nome do board que o agente vai usar [{board_padrao}]: ').strip() or board_padrao
-    if board.lower() not in (n.lower() for n in nomes):
-        print(f"⚠️  O board '{board}' não existe ainda. Crie-o com as listas "
+    print('O agente trabalha com todos os quadros. Um quadro padrão é opcional: sem ele, '
+          'quando houver mais de um, o agente pergunta em qual a tarefa entra.')
+    board_atual = (atual.get('TRELLO_BOARD_NAME') or '').strip()
+    dica = f"Enter mantém '{board_atual}', '-' remove" if board_atual else 'Enter para nenhum'
+    resposta = input(f'Quadro padrão ({dica}): ').strip()
+    board = '' if resposta == '-' else (resposta or board_atual)
+    if board and board.lower() not in (n.lower() for n in nomes):
+        print(f"⚠️  O quadro '{board}' não existe ainda. Crie-o com as listas "
               "'A Fazer', 'Em Andamento' e 'Concluído' antes de usar o agente.")
 
     ENV_PATH.touch(mode=0o600, exist_ok=True)
     for chave, valor in (('TRELLO_API_KEY', api_key), ('TRELLO_API_SECRET', api_secret),
-                         ('TRELLO_TOKEN', token), ('TRELLO_BOARD_NAME', board)):
+                         ('TRELLO_TOKEN', token)):
         if valor:
             set_key(str(ENV_PATH), chave, valor, quote_mode='never')
+    set_key(str(ENV_PATH), 'TRELLO_BOARD_NAME', board, quote_mode='never')
     print(f'\n✅ Credenciais salvas em {ENV_PATH}')
     if not valor_existente('GOOGLE_API_KEY'):
         print('ℹ️  Lembre-se de definir GOOGLE_API_KEY no .env para o agente (Gemini).')

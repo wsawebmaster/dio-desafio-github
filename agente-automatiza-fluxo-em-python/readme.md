@@ -199,7 +199,7 @@ O script:
 2. Monta a URL de autorização e abre no navegador;
 3. Pede o token exibido pelo Trello (a digitação fica oculta);
 4. Valida a key/token na API e lista os boards acessíveis;
-5. Salva `TRELLO_API_KEY`, `TRELLO_API_SECRET`, `TRELLO_TOKEN` e `TRELLO_BOARD_NAME` no `agenttaskmanager/.env`.
+5. Pergunta um quadro padrão (opcional) e salva `TRELLO_API_KEY`, `TRELLO_API_SECRET`, `TRELLO_TOKEN` e `TRELLO_BOARD_NAME` no `agenttaskmanager/.env`.
 
 Opções úteis:
 
@@ -225,21 +225,27 @@ cp agenttaskmanager/.env.exemplo agenttaskmanager/.env
 | `GOOGLE_API_KEY` | Chave do Gemini (https://aistudio.google.com/apikey) |
 | `TRELLO_API_KEY` / `TRELLO_API_SECRET` | Obtidos no Passo 2 |
 | `TRELLO_TOKEN` | Obtido no Passo 5 |
-| `TRELLO_BOARD_NAME` | Board usado pelo agente (padrão: `DIO`) |
+| `TRELLO_BOARD_NAME` | Quadro padrão (opcional). Vazio: com mais de um quadro, o agente pergunta em qual a tarefa entra |
 
 > ⚠️ O `.env` está no `.gitignore`: nunca faça commit das suas credenciais.
 
 ---
 
-## Passo 7: Preparar o Board
+## Passo 7: Preparar os Quadros
 
-O agente procura no board configurado as listas abaixo (sem diferenciar maiúsculas ou acentos):
+O agente trabalha com **todos os quadros abertos** da sua conta:
 
-| Status | Nomes de lista aceitos |
-|--------|------------------------|
-| a fazer | `A Fazer`, `To Do`, `ToDo` |
-| em andamento | `Em Andamento`, `Doing`, `In Progress` |
-| concluido | `Concluído`, `Done` |
+- Com **um só quadro**, usa esse quadro direto.
+- Com **mais de um**, pergunta em qual quadro cada tarefa entra (ou usa o `TRELLO_BOARD_NAME`, se definido).
+- Para listar, mover, concluir ou remover, procura a tarefa em todos os quadros; se houver tarefas com o mesmo nome em quadros diferentes, pergunta qual é.
+
+Cada quadro precisa ter uma lista para cada status. Nomes de lista e status ditos na conversa são comparados sem diferenciar maiúsculas, acentos ou pontuação:
+
+| Status | Variações aceitas (exemplos) |
+|--------|------------------------------|
+| a fazer | `A Fazer`, `To Do`, `ToDo`, `Pendente`, `Backlog`, `Não iniciado` |
+| em andamento | `Em Andamento`, `Doing`, `In Progress`, `Fazendo`, `Em progresso`, `Em execução` |
+| concluido | `Concluído`, `Concluída`, `Done`, `Feito`, `Finalizado`, `Pronto`, `Terminado` |
 
 ---
 
@@ -257,12 +263,15 @@ adk run agenttaskmanager   # modo terminal
 
 | Tool | O que faz |
 |------|-----------|
-| `get_temporal_context` | Data e hora atuais |
-| `adicionar_tarefa` | Cria um card em "A Fazer" (vencimento `AAAA-MM-DD` ou `AAAA-MM-DD HH:MM`) |
-| `listar_tarefas` | Lista todas as tarefas ou filtra por status |
+| `get_temporal_context` | Data, hora e dia da semana atuais |
+| `listar_quadros` | Lista os quadros abertos e o quadro padrão |
+| `adicionar_tarefa` | Cria um card em "A Fazer" do quadro escolhido (vencimento `AAAA-MM-DD` ou `AAAA-MM-DD HH:MM`) |
+| `listar_tarefas` | Lista tarefas de todos os quadros ou de um, com filtro opcional de status |
 | `mudar_status_tarefa` | Move a tarefa entre "a fazer", "em andamento" e "concluido" |
 | `concluir_tarefa` | Move para "Concluído" e marca o prazo como cumprido |
 | `remover_tarefa` | Arquiva o card (ou exclui definitivamente, se solicitado) |
+
+> 📅 **Data de vencimento:** o agente envia o prazo com horário e fuso local (23:59 quando só a data é informada). Enviar só `AAAA-MM-DD` faz o Trello tratar como meia-noite UTC, que no Brasil aparece como o dia anterior.
 
 ---
 
@@ -270,6 +279,6 @@ adk run agenttaskmanager   # modo terminal
 - **py-trello:** https://github.com/sarumont/py-trello
 ---
 
-**Última atualização:** Fevereiro 2026  
+**Última atualização:** Dezembro 2026  
 **Versão da API Trello:** v1  
 **Python:** 3.10+
