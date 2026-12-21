@@ -2,7 +2,7 @@
 
 Esta é a minha entrega do Desafio Criativo da trilha AWS Cibersegurança da DIO. O objetivo é montar um prompt que pegue um achado do Amazon GuardDuty e o transforme numa investigação de verdade: hipóteses, evidências para checar e uma decisão que dê para justificar.
 
-Sou Engenheiro de Software Full Stack com mais de 6 anos de experiência em sistemas corporativos, APIs REST e automação de processos. Atuo com C#, Java, Node.js, PHP, Angular e TypeScript, e uso IA Generativa para otimizar código e acelerar entregas.
+Engenheiro de Software Full Stack com mais de 6 anos de experiência em sistemas corporativos, APIs REST e automação de processos. Atuação sólida em C#, Java, Node.js, PHP, Angular e TypeScript, com uso de IA Generativa para otimização de código e aceleração de entregas.
 
 ## O caso escolhido
 
