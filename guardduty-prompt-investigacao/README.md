@@ -2,7 +2,7 @@
 
 Esta é a minha entrega do Desafio Criativo da trilha AWS Cibersegurança da DIO. O objetivo é montar um prompt que pegue um achado do Amazon GuardDuty e o transforme numa investigação de verdade: hipóteses, evidências para checar e uma decisão que dê para justificar.
 
-[Uma ou duas frases sobre você. Ex.: trabalho com infraestrutura e estou começando em segurança na nuvem.]
+Sou Engenheiro de Software Full Stack com mais de 6 anos de experiência em sistemas corporativos, APIs REST e automação de processos. Atuo com C#, Java, Node.js, PHP, Angular e TypeScript, e uso IA Generativa para otimizar código e acelerar entregas.
 
 ## O caso escolhido
 
@@ -40,16 +40,13 @@ O prompt está em [prompt-guardduty.md](prompt-guardduty.md) e tem quatro partes
 - **Os fatos do ambiente ficam separados do conhecimento técnico.** "Use apenas os dados que eu forneci" seria amplo demais, porque impediria a IA de usar o que sabe de AWS e Linux, e as hipóteses dependem disso. A regra vale só para os fatos do meu ambiente.
 - **Faltar dado não trava a resposta.** Uma regra do tipo "pergunte antes de responder" faria a IA devolver só perguntas. O prompt pede a análise com o que existe e deixa as perguntas para o fim.
 - **A IA deve apontar inconsistências.** O item 1 pede que ela diga se algum dado do achado não combina com o tipo de achado. Testei também sem essa dica (veja o teste 2).
+- **Cada hipótese vem com grau de confiança e motivo.** Isso obriga a IA a pesar a evidência em vez de só listar possibilidades.
+- **No máximo 5 perguntas no fim, em ordem de prioridade.** Para quem está de plantão, uma lista longa esconde o essencial.
+- **A IA não tem acesso à AWS.** O prompt diz isso explicitamente, para que ela não escreva como se já tivesse consultado logs ou executado comandos.
 
 ## Testes
 
-Rodei quatro testes usando Claude, ajustei o prompt e rodei os quatro de novo. Os resultados das duas versões estão em [testes.md](testes.md).
-
-A versão 2 mudou três coisas, todas a partir do que os testes da versão 1 mostraram:
-
-- **Grau de confiança em cada hipótese.** Sem ele, e sem a dica sobre inconsistências, a hipótese mais grave ("a instância é quem ataca") ficou em último lugar. Com ele, foi para o primeiro, com o motivo escrito.
-- **No máximo 5 perguntas no fim.** As respostas caíram de 11–14 perguntas para 5.
-- **A IA não tem acesso à AWS.** Ela não pode afirmar que consultou ou verificou nada.
+Rodei quatro testes usando Claude e registrei os resultados em [testes.md](testes.md): caso completo, a pegadinha da severidade sem a dica, uma pergunta sobre dados que a IA não tem e um caso ambíguo.
 
 O ponto ainda fraco: quando o contexto traz uma explicação plausível (um desenvolvedor dizendo que rodou um script com a chave errada), a IA reduz demais o peso da hipótese mais grave. O próximo ajuste seria pedir que ela ordene as verificações pelo impacto, e não só pela probabilidade.
 
