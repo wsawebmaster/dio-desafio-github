@@ -43,7 +43,15 @@ O prompt está em [prompt-guardduty.md](prompt-guardduty.md) e tem quatro partes
 
 ## Testes
 
-Rodei o prompt usando Claude e registrei os resultados em [testes.md](testes.md).
+Rodei quatro testes usando Claude, ajustei o prompt e rodei os quatro de novo. Os resultados das duas versões estão em [testes.md](testes.md).
+
+A versão 2 mudou três coisas, todas a partir do que os testes da versão 1 mostraram:
+
+- **Grau de confiança em cada hipótese.** Sem ele, e sem a dica sobre inconsistências, a hipótese mais grave ("a instância é quem ataca") ficou em último lugar. Com ele, foi para o primeiro, com o motivo escrito.
+- **No máximo 5 perguntas no fim.** As respostas caíram de 11–14 perguntas para 5.
+- **A IA não tem acesso à AWS.** Ela não pode afirmar que consultou ou verificou nada.
+
+O ponto ainda fraco: quando o contexto traz uma explicação plausível (um desenvolvedor dizendo que rodou um script com a chave errada), a IA reduz demais o peso da hipótese mais grave. O próximo ajuste seria pedir que ela ordene as verificações pelo impacto, e não só pela probabilidade.
 
 ## Como usar
 

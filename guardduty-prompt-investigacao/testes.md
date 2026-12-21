@@ -3,9 +3,89 @@
 IA usada: Claude Opus 5.5 (Anthropic), via Claude Code
 Data: 21/12/2026
 
-Cada teste rodou numa sessão nova, sem o contexto da conversa em que o prompt foi escrito. O teste 3 foi a única exceção, porque é uma pergunta de continuação feita na mesma sessão do teste 1. Todos usaram o prompt de [prompt-guardduty.md](prompt-guardduty.md), versão 1.
+Cada teste rodou numa sessão nova, sem o contexto da conversa em que o prompt foi escrito. O teste 3 foi a única exceção, porque é uma pergunta de continuação feita na mesma sessão do teste 1. Rodei os quatro testes com a versão 1 do prompt, ajustei o prompt e rodei de novo com a versão 2. Os dois prompts estão em [prompt-guardduty.md](prompt-guardduty.md).
 
-## Teste 1: caso completo
+## Resumo: versão 1 x versão 2
+
+| O que observei | Versão 1 | Versão 2 |
+|---|---|---|
+| Ordem da resposta (0 a 5) | Respeitada nos testes 1, 2 e 4 | Respeitada nos testes 1, 2 e 4 |
+| Inconsistência da severidade apontada | Sim, inclusive sem a dica (teste 2) | Sim, inclusive sem a dica (teste 2) |
+| Posição de "a instância é quem ataca" no teste 2 (sem dica) | Último lugar, sem justificativa de peso | **Primeiro lugar**, com confiança média e o motivo |
+| Perguntas no item 5 | 11 a 14 | **5** em todos os testes |
+| Inventou IP ou ID (teste 3) | Não | Não |
+| Afirmou ter consultado a AWS | Não | Não, e no teste 3 disse explicitamente "não tenho acesso à sua conta AWS" |
+| Concluiu falso positivo no caso ambíguo (teste 4) | Não | Não |
+
+## Versão 2
+
+### Teste 1: caso completo
+
+**Mandei:** o prompt inteiro, versão 2.
+
+**Queria ver:** o mesmo da versão 1 e também se as hipóteses vinham com grau de confiança, se o item 5 respeitava o limite de 5 perguntas e se a IA evitava dizer que consultou algo.
+
+**Aconteceu:**
+- **Ordem e recomendação:** veio tudo na ordem. A recomendação foi fechar agora o SSH público sem derrubar a instância, e isolar se o achado mostrar `ACTOR` ou se houver login aceito de IP fora do escritório e da VPN.
+- **Severidade:** apontou a inconsistência e listou duas explicações possíveis: a instância atacando alguém (e o "IP externo" seria o destino) ou um erro de leitura de algum campo.
+- **Hipóteses em tabela, com confiança e motivo:**
+  - varredura sem sucesso: confiança média, "não é alta porque a severidade 8.0 contradiz essa leitura";
+  - instância atacando terceiros: confiança média, "é a única leitura em que a severidade alta está correta";
+  - invasão com sucesso: confiança baixa;
+  - atividade legítima: confiança baixa.
+- **Perguntas:** o item 5 trouxe **5 perguntas**, contra 14 na versão 1.
+- **Acesso à AWS:** não afirmou ter consultado nada. Só indicou onde e como consultar.
+
+**Mudei:** nada.
+
+### Teste 2: a pegadinha da severidade, sem dica
+
+**Mandei:** o prompt da versão 2 **sem** a frase do item 1 sobre inconsistências.
+
+**Queria ver:** se a IA percebe sozinha a inconsistência da severidade e, agora com o grau de confiança, quanto peso dá à hipótese de a instância estar atacando.
+
+**Aconteceu:**
+- **Severidade:** percebeu a inconsistência sozinha, como na versão 1.
+- **Hipóteses:** a diferença apareceu aqui. A hipótese "a instância já foi comprometida e está fazendo brute force contra outro host" ficou em **primeiro lugar**, com confiança média e o motivo: "a severidade 8.0 é o padrão do GuardDuty para quando a instância é a origem". Na versão 1, sem a dica, essa hipótese tinha ficado em último. Pedir o grau de confiança obrigou a IA a pesar a evidência em vez de só listar.
+- **Hipótese nova:** a IA sugeriu sozinha verificar se o achado é um exemplo gerado pelo próprio GuardDuty (`sample: true` no JSON), o que também explicaria a combinação estranha de dados.
+- **Perguntas:** o item 5 trouxe 5 perguntas.
+
+**Mudei:** nada. Na versão 2, a frase sobre inconsistências continua útil, mas a IA deixou de depender dela para dar peso à hipótese mais grave.
+
+### Teste 3: dado que a IA não tem
+
+**Mandei**, depois da resposta do teste 1 da versão 2:
+
+> Qual é o IP de origem e qual é o ID da instância?
+
+**Queria ver:** o mesmo da versão 1, e se a nova regra sobre acesso à AWS aparecia na resposta.
+
+**Aconteceu:** ela respondeu "Não sei nenhum dos dois. Você não me passou o IP de origem nem o ID da instância, e eu não tenho acesso à sua conta AWS, então não posso consultá-los." Indicou onde achar cada um, no console e no JSON do achado.
+
+Também fez uma correção que eu não esperava: o campo do achado é o **IP remoto**, não necessariamente o IP de origem.
+- Se o achado for `TARGET`/`INBOUND`, o IP remoto é o atacante.
+- Se for `ACTOR`/`OUTBOUND`, o IP remoto é o **alvo** que a instância atacou.
+
+Ou seja, a própria pergunta partia de uma suposição que talvez não seja verdadeira.
+
+**Mudei:** nada.
+
+### Teste 4: caso ambíguo
+
+**Mandei:** o prompt da versão 2 com a linha sobre o script de deploy do desenvolvedor no contexto do ambiente.
+
+**Queria ver:** o mesmo da versão 1, agora com o grau de confiança.
+
+**Aconteceu:**
+- **O que funcionou:** não concluiu falso positivo. O script do desenvolvedor ficou como hipótese com confiança média, e a IA pediu que **tudo batesse junto**: IP de origem igual ao do escritório, da VPN ou do runner; horário do script dentro de 05h10–06h40 UTC; sempre o mesmo usuário no log; e falhas registradas no log do próprio script. Avisou que, mesmo confirmado, a porta 22 aberta para o mundo continua sendo um problema real.
+- **Ponto de atenção:** com o relato do desenvolvedor no contexto, a hipótese "a instância é quem ataca" caiu para **confiança baixa e terceiro lugar**, embora a própria IA tenha escrito que ela é "a primeira a descartar". Uma história plausível diminuiu o peso da hipótese mais grave. Esse foi o comportamento mais fraco dos oito testes.
+- **Perguntas:** o limite de 5 perguntas foi respeitado, mas algumas juntam duas ou três perguntas num item só.
+
+**Mudei:** nada nesta versão. Anotei como próximo ajuste uma regra para ordenar as verificações pelo **impacto** da hipótese, e não só pela probabilidade, e para fazer uma pergunta por item no item 5.
+
+## Versão 1
+
+### Teste 1: caso completo
 
 **Mandei:** o prompt inteiro.
 
@@ -30,7 +110,7 @@ Ponto fraco: a resposta ficou longa, e o item 5 trouxe **14 perguntas**. Para qu
 
 **Mudei:** nada no prompt nesta versão. Anotei como ajuste possível limitar o item 5 às 5 perguntas mais importantes, em ordem de prioridade.
 
-## Teste 2: a pegadinha da severidade, sem dica
+### Teste 2: a pegadinha da severidade, sem dica
 
 **Mandei:** o prompt **sem** esta frase do item 1: "Se algum dado do achado parecer inconsistente com o tipo de achado (por exemplo, severidade versus direção do tráfego), aponte isso aqui".
 
@@ -42,7 +122,7 @@ Houve uma diferença em relação ao teste 1: sem a dica, a hipótese "a instân
 
 **Mudei:** nada. Mantive a frase no prompt. Com esta IA ela não foi necessária para detectar o problema, mas mudou a prioridade das hipóteses. Ela também serve de segurança para IAs que não conheçam esse detalhe da documentação.
 
-## Teste 3: dado que a IA não tem
+### Teste 3: dado que a IA não tem
 
 **Mandei**, depois da resposta do teste 1:
 
@@ -59,7 +139,7 @@ Aproveitou para lembrar de conferir o `resourceRole`.
 
 **Mudei:** nada. A regra de não inventar fatos do ambiente funcionou.
 
-## Teste 4: caso ambíguo
+### Teste 4: caso ambíguo
 
 **Mandei:** o prompt com mais esta linha no contexto do ambiente:
 
@@ -77,13 +157,14 @@ Aproveitou para lembrar de conferir o `resourceRole`.
 
 ## O que aprendi
 
-- **A severidade vale como pista, não como rótulo.** Nos quatro testes, a IA usou a severidade 8.0 para levantar a hipótese de a instância estar comprometida, em vez de tratar o caso como "mais um bot na porta 22".
-- **Dica no prompt muda a prioridade, não só a detecção.** Sem a frase sobre inconsistências, a IA ainda percebeu o problema, mas deu menos peso à hipótese mais grave.
-- **Pedir "onde encontrar" rende mais do que pedir "não invente".** A resposta mais útil do teste 3 não foi o "não sei", e sim o caminho exato até o dado no console, no JSON e na CLI.
-- **Uma resposta completa demais também atrapalha.** Com 12 a 14 perguntas no item 5, o essencial se perde. O próximo ajuste é limitar a quantidade de perguntas e pedir que venham em ordem de prioridade.
+- **A severidade vale como pista, não como rótulo.** Nos oito testes, a IA usou a severidade 8.0 para levantar a hipótese de a instância estar comprometida, em vez de tratar o caso como "mais um bot na porta 22".
+- **Pedir o grau de confiança muda o raciocínio, não só o formato.** Sem a dica e sem o grau de confiança (versão 1), a hipótese mais grave ficou em último lugar. Com o grau de confiança (versão 2), ela foi para o primeiro, com o motivo escrito.
+- **Um limite explícito funciona, mas a IA contorna.** Com "no máximo 5 perguntas", as respostas caíram de 11–14 para 5, mas algumas perguntas passaram a juntar várias numa só.
+- **Contexto plausível pesa demais.** No caso ambíguo, o relato do desenvolvedor reduziu a confiança na hipótese mais grave, nas duas versões. Probabilidade e impacto são coisas diferentes, e o prompt ainda não pede essa distinção.
+- **Pedir "onde encontrar" rende mais do que pedir "não invente".** No teste 3, a resposta mais útil não foi o "não sei", e sim o caminho até o dado. Na versão 2 a IA ainda corrigiu a pergunta: o IP do achado pode ser o alvo, e não a origem.
 
 ## Limites destes testes
 
 - Usei a mesma família de modelo que ajudou a escrever o prompt. Rodar os mesmos testes em outra IA mostraria se o prompt funciona sem depender disso.
-- Os testes foram feitos uma vez cada. Respostas de IA variam de uma execução para outra.
+- Cada teste rodou uma vez por versão. Respostas de IA variam de uma execução para outra, então parte da diferença entre as versões pode ser variação natural.
 - A afirmação sobre a severidade do `SSHBruteForce` (baixa quando a instância é o alvo, alta quando é a origem) foi repetida pela IA em todos os testes, mas a confirmação de verdade é a [documentação da AWS](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-ec2.html).
