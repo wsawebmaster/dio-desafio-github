@@ -110,6 +110,8 @@ Quero escolher meu próximo passo na Carreira AI Builder.
 
 Esta versão parte do [DIO Agent oficial](https://github.com/digitalinnovationone/dio-agent) e acrescenta a skill de [análise de vulnerabilidades](skills/vulnerability-analysis/SKILL.md) e um laboratório de login para praticar.
 
+Desenvolvido com apoio do Claude Code, com testes e revisão a cada etapa.
+
 | | [`app_vulneravel.py`](agent/app_vulneravel.py) | [`app.py`](agent/app.py) |
 |---|---|---|
 | Consulta SQL | Junta o texto digitado ao comando | Parametrizada com `?` |
