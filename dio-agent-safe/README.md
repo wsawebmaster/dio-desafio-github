@@ -151,7 +151,7 @@ As respostas são de sessões novas do agente, salvas e reexibidas no terminal p
 
 **O que o teste ensinou:** na primeira rodada, o agente sugeriu um comando antes de perguntar o contexto do servidor. A regra da skill foi reforçada, e ele passou na rodada seguinte.
 
-Os prints são anteriores ao formato fixo de avaliação de risco. Neles, a mesma falha aparece com severidade Crítica em uma resposta e Alta em outra. Por isso a skill ganhou critérios e uma matriz de Impacto × Probabilidade: em três sessões novas com o código vulnerável, a severidade foi a mesma.
+Outro ajuste veio da avaliação de risco: nos primeiros testes, a mesma falha saiu com severidade Crítica em uma resposta e Alta em outra. Por isso a skill ganhou critérios e uma matriz de Impacto × Probabilidade: em três sessões novas com o código vulnerável, a severidade foi a mesma.
 
 ### Checagem automática (DevSecOps)
 
