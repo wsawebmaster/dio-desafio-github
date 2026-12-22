@@ -1,0 +1,13 @@
+[tools]
+python = "3.13"
+
+[env]
+_.python.venv = { path = ".venv", create = true }
+
+[tasks.install]
+description = "Instala as dependências do projeto"
+run = "pip install -r requirements.txt"
+
+[tasks.test]
+description = "Roda os testes do login"
+run = "python -m unittest discover -s agent -v"

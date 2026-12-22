@@ -5,6 +5,7 @@
 | Projeto | Descrição |
 |---------|-----------|
 | [🆕 Agente que Automatiza Fluxo em Python](agente-automatiza-fluxo-em-python/) | Agente de IA (Google ADK + Gemini) que gerencia tarefas em um board do Trello: cria, lista, move, conclui e remove cards por conversa. Inclui script de configuração automática das credenciais do Trello e ambiente Python 3.13 gerenciado pelo `mise`. |
+| [DIO Agent com Análise de Vulnerabilidades](dio-agent-safe/) | DIO Agent com uma skill de AppSec e um laboratório de login em Python: SQL injection explicado e corrigido, hash de senha, limite de tentativas e testes automatizados. |
 | [Assistente de Delivery com AWS Step Functions](aws-step-functions/) | Orquestração serverless de pedidos de delivery com AWS Step Functions e Amazon Bedrock. |
 | [Prompt para Investigar Achado do GuardDuty](guardduty-prompt-investigacao/) | Desafio Criativo da trilha AWS Cibersegurança: prompt que transforma um achado `SSHBruteForce` do Amazon GuardDuty numa investigação com hipóteses, evidências e decisão de contenção, com roteiro de testes. |
 | [DIO Agent na Prática](dio-agent-na-pratica/) | Configuração e uso das skills do DIO Agent para estudo e planejamento de carreira. |

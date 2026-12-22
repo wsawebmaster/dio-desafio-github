@@ -1,0 +1,78 @@
+# Checagens de segurança do dio-agent-safe (DevSecOps).
+# Fica na raiz porque o GitHub ignora workflows em subpastas.
+name: Segurança do dio-agent-safe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dio-agent-safe/**"
+      - ".github/workflows/dio-agent-safe-seguranca.yml"
+  pull_request:
+    paths:
+      - "dio-agent-safe/**"
+      - ".github/workflows/dio-agent-safe-seguranca.yml"
+  workflow_dispatch:
+
+# Menor privilégio: o fluxo só precisa ler o código.
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: dio-agent-safe
+
+# As actions usam o hash do commit: uma tag pode ser trocada, o hash não.
+jobs:
+  testes:
+    name: Testes do login
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+      - name: Rodar os testes
+        run: python -m unittest discover -s agent -v
+
+  codigo:
+    name: Análise do código (Bandit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Instalar o Bandit
+        run: pip install bandit==1.9.4
+      - name: Procurar falhas de severidade média ou alta
+        run: bandit -r agent -x agent/app_vulneravel.py,agent/test_app.py --severity-level medium
+      - name: Confirmar que o Bandit detecta o SQL injection do laboratório
+        run: |
+          resultado=$(bandit -q -t B608 agent/app_vulneravel.py || true)
+          echo "$resultado"
+          grep -q "B608" <<< "$resultado"
+
+  dependencias:
+    name: Dependências (pip-audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Instalar o pip-audit
+        run: pip install pip-audit==2.10.1
+      - name: Procurar vulnerabilidades conhecidas
+        run: pip-audit -r requirements.txt
